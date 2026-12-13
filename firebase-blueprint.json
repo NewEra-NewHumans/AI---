@@ -1,0 +1,278 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private creator profile stored per authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "CloudProject": {
+      "title": "CloudProject",
+      "description": "Synced non-destructive video editing project state owned by a creator.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["9:16", "16:9", "1:1"]
+        },
+        "clipCount": {
+          "type": "number"
+        },
+        "subtitleCount": {
+          "type": "number"
+        },
+        "durationSec": {
+          "type": "number"
+        },
+        "snapshot": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "aspectRatio",
+        "clipCount",
+        "subtitleCount",
+        "durationSec",
+        "snapshot",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudSoundAsset": {
+      "title": "CloudSoundAsset",
+      "description": "Metadata and AI classification tags for a creator's uploaded sound effect.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "mood": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "energy": {
+          "type": "string",
+          "enum": ["low", "medium", "high"]
+        },
+        "duration": {
+          "type": "number"
+        },
+        "loudnessDb": {
+          "type": "number"
+        },
+        "useCase": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "tags": {
+          "type": "array"
+        },
+        "favorite": {
+          "type": "boolean"
+        },
+        "contentHash": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "category",
+        "energy",
+        "duration",
+        "loudnessDb",
+        "tags",
+        "favorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudTransitionAsset": {
+      "title": "CloudTransitionAsset",
+      "description": "Metadata and AI classification tags for a creator's transition preset or uploaded video transition.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["native", "video_asset"]
+        },
+        "transitionType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "motionDirection": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "visualStyle": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "bestUsage": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "duration": {
+          "type": "number"
+        },
+        "tags": {
+          "type": "array"
+        },
+        "favorite": {
+          "type": "boolean"
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "kind",
+        "transitionType",
+        "duration",
+        "tags",
+        "favorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private creator user profile (owner-only read/write, no list)."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/CloudProject" },
+      "description": "Creator-owned video editing projects synced across sessions."
+    },
+    "/soundAssets/{soundId}": {
+      "schema": { "$ref": "#/entities/CloudSoundAsset" },
+      "description": "Creator-owned sound library metadata and AI tags."
+    },
+    "/transitionAssets/{transitionId}": {
+      "schema": { "$ref": "#/entities/CloudTransitionAsset" },
+      "description": "Creator-owned transition library metadata and AI tags."
+    }
+  }
+}

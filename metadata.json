@@ -1,0 +1,6 @@
+{
+  "name": "PH TALK AI STUDIO",
+  "description": "AI-powered talking-head video editor designed for Filipino content creators with non-destructive multi-track timeline editing, Tagalog/Taglish/Philippine English speech intelligence, Smart Silence & Breath Removal, and FFmpeg MP4 rendering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

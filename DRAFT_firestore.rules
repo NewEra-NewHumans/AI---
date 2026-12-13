@@ -1,0 +1,222 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTagList(tags) {
+      return tags is list && tags.size() <= 10 && (tags.size() == 0 || tags[0] is string);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && (!data.keys().hasAny(['photoURL']) || (data.photoURL is string && data.photoURL.size() <= 500))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data, projectId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'aspectRatio', 'clipCount',
+          'subtitleCount', 'durationSec', 'snapshot', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'aspectRatio', 'clipCount',
+          'subtitleCount', 'durationSec', 'snapshot', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == projectId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && data.aspectRatio in ['9:16', '16:9', '1:1']
+        && data.clipCount is number && data.clipCount >= 0 && data.clipCount <= 500
+        && data.subtitleCount is number && data.subtitleCount >= 0 && data.subtitleCount <= 2000
+        && data.durationSec is number && data.durationSec >= 0 && data.durationSec <= 7200
+        && data.snapshot is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSoundAsset(data, soundId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'category', 'energy',
+          'duration', 'loudnessDb', 'tags', 'favorite', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'category', 'mood', 'energy',
+          'duration', 'loudnessDb', 'useCase', 'tags', 'favorite',
+          'contentHash', 'url', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == soundId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && (!data.keys().hasAny(['mood']) || (data.mood is string && data.mood.size() <= 60))
+        && data.energy in ['low', 'medium', 'high']
+        && data.duration is number && data.duration >= 0 && data.duration <= 3600
+        && data.loudnessDb is number && data.loudnessDb >= -100 && data.loudnessDb <= 12
+        && (!data.keys().hasAny(['useCase']) || (data.useCase is string && data.useCase.size() <= 300))
+        && isValidTagList(data.tags)
+        && data.favorite is bool
+        && (!data.keys().hasAny(['contentHash']) || (data.contentHash is string && data.contentHash.size() <= 128))
+        && (!data.keys().hasAny(['url']) || (data.url is string && data.url.size() <= 300))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransitionAsset(data, transitionId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'name', 'kind', 'transitionType',
+          'duration', 'tags', 'favorite', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'name', 'kind', 'transitionType', 'motionDirection',
+          'visualStyle', 'bestUsage', 'duration', 'tags', 'favorite', 'url',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == transitionId
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && data.kind in ['native', 'video_asset']
+        && data.transitionType is string && data.transitionType.size() >= 1 && data.transitionType.size() <= 60
+        && (!data.keys().hasAny(['motionDirection']) || (data.motionDirection is string && data.motionDirection.size() <= 60))
+        && (!data.keys().hasAny(['visualStyle']) || (data.visualStyle is string && data.visualStyle.size() <= 300))
+        && (!data.keys().hasAny(['bestUsage']) || (data.bestUsage is string && data.bestUsage.size() <= 300))
+        && data.duration is number && data.duration >= 0.05 && data.duration <= 10
+        && isValidTagList(data.tags)
+        && data.favorite is bool
+        && (!data.keys().hasAny(['url']) || (data.url is string && data.url.size() <= 300))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Connection health check sentinel document (read-only)
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Private creator profile (PII isolated, no list allowed)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'updatedAt']);
+      allow delete: if isVerifiedUser() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    // Creator video editing projects
+    match /projects/{projectId} {
+      allow get: if isSignedIn() && isValidId(projectId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(projectId)
+        && isValidProject(incoming(), projectId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(projectId)
+        && existing().ownerId == request.auth.uid
+        && isValidProject(incoming(), projectId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'aspectRatio', 'clipCount', 'subtitleCount', 'durationSec', 'snapshot', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(projectId) && existing().ownerId == request.auth.uid;
+    }
+
+    // Creator sound library assets
+    match /soundAssets/{soundId} {
+      allow get: if isSignedIn() && isValidId(soundId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(soundId)
+        && isValidSoundAsset(incoming(), soundId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(soundId)
+        && existing().ownerId == request.auth.uid
+        && isValidSoundAsset(incoming(), soundId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'mood', 'energy', 'useCase', 'tags', 'favorite', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(soundId) && existing().ownerId == request.auth.uid;
+    }
+
+    // Creator transition library assets
+    match /transitionAssets/{transitionId} {
+      allow get: if isSignedIn() && isValidId(transitionId) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(transitionId)
+        && isValidTransitionAsset(incoming(), transitionId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(transitionId)
+        && existing().ownerId == request.auth.uid
+        && isValidTransitionAsset(incoming(), transitionId)
+        && incoming().id == existing().id
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'duration', 'tags', 'favorite', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isValidId(transitionId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

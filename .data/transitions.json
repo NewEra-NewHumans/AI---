@@ -1,0 +1,154 @@
+[
+  {
+    "id": "native-fade",
+    "name": "Smooth Cross Dissolve",
+    "kind": "native",
+    "xfadeName": "fade",
+    "duration": 0.4,
+    "transitionType": "Fade",
+    "motionDirection": "In-Place",
+    "visualStyle": "Clean soft dissolve between talking segments",
+    "bestUsage": "Natural topic shifts and calm Tagalog storytelling",
+    "tags": [
+      "Fade",
+      "Clean",
+      "Smooth",
+      "Natural"
+    ],
+    "favorite": true,
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "native-flash",
+    "name": "White Flash Cut",
+    "kind": "native",
+    "xfadeName": "fadewhite",
+    "duration": 0.25,
+    "transitionType": "Flash",
+    "motionDirection": "Pulse",
+    "visualStyle": "Crisp high-energy white flash transition",
+    "bestUsage": "Punchlines, surprise reveals, and fast Taglish hooks",
+    "tags": [
+      "Flash",
+      "Surprise",
+      "TikTok",
+      "Fast"
+    ],
+    "favorite": true,
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "native-zoom",
+    "name": "Dynamic Iris Zoom",
+    "kind": "native",
+    "xfadeName": "circleopen",
+    "duration": 0.35,
+    "transitionType": "Zoom",
+    "motionDirection": "Zoom In",
+    "visualStyle": "Forward circular iris zoom reveal between clips",
+    "bestUsage": "Emphasis points, product close-ups, and key takeaways",
+    "tags": [
+      "Zoom",
+      "Dynamic",
+      "Emphasis",
+      "Reels"
+    ],
+    "favorite": true,
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "native-push-left",
+    "name": "Push Left Slide",
+    "kind": "native",
+    "xfadeName": "slideleft",
+    "duration": 0.35,
+    "transitionType": "Push",
+    "motionDirection": "Left",
+    "visualStyle": "Clean lateral frame push across screen",
+    "bestUsage": "Step-by-step tutorials and listicle points (#1, #2, #3)",
+    "tags": [
+      "Push",
+      "Slide",
+      "Tutorial",
+      "Educational"
+    ],
+    "favorite": false,
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "native-wipe-right",
+    "name": "Directional Wipe Right",
+    "kind": "native",
+    "xfadeName": "wiperight",
+    "duration": 0.35,
+    "transitionType": "Wipe",
+    "motionDirection": "Right",
+    "visualStyle": "Sharp horizontal wipe reveal",
+    "bestUsage": "Before/after product reviews and scene resets",
+    "tags": [
+      "Wipe",
+      "Review",
+      "Clean",
+      "Reveal"
+    ],
+    "favorite": false,
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "native-radial-blur",
+    "name": "Radial Cinema Sweep",
+    "kind": "native",
+    "xfadeName": "radial",
+    "duration": 0.45,
+    "transitionType": "Spin",
+    "motionDirection": "Radial",
+    "visualStyle": "Circular clock-style transition sweep",
+    "bestUsage": "Time jumps and energetic vlog segment transitions",
+    "tags": [
+      "Spin",
+      "Cinematic",
+      "Vlog",
+      "Energetic"
+    ],
+    "favorite": false,
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "native-pixelize",
+    "name": "Digital Glitch Block",
+    "kind": "native",
+    "xfadeName": "pixelize",
+    "duration": 0.3,
+    "transitionType": "Glitch",
+    "motionDirection": "In-Place",
+    "visualStyle": "Brief digital pixel glitch transition",
+    "bestUsage": "Comedy bloopers, tech reviews, and plot twists",
+    "tags": [
+      "Glitch",
+      "Comedy",
+      "Tech",
+      "Fast"
+    ],
+    "favorite": false,
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "native-fadeblack",
+    "name": "Cinematic Dip to Black",
+    "kind": "native",
+    "xfadeName": "fadeblack",
+    "duration": 0.55,
+    "transitionType": "Cinematic",
+    "motionDirection": "In-Place",
+    "visualStyle": "Dramatic dip to black between chapters",
+    "bestUsage": "Emotional moments, dramatic pauses, and video endings",
+    "tags": [
+      "Cinematic",
+      "Dramatic",
+      "Emotional",
+      "Fade"
+    ],
+    "favorite": false,
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  }
+]
