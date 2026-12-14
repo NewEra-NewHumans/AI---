@@ -1,14 +1,18 @@
 {
-  "name": "react-example",
+  "name": "ph-talk-ai-studio",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "PH Talk AI Studio - Local-first talking-head short video editor",
+  "author": "PH Talk AI Studio",
+  "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
     "start": "node server.ts",
     "build": "vite build",
+    "build:server": "esbuild server.ts --bundle --platform=node --format=cjs --outfile=dist-server/server.cjs --external:vite --external:ffmpeg-static --external:ffprobe-static --external:electron",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "rm -rf dist dist-server release server.js",
     "lint": "tsc --noEmit"
   },
   "dependencies": {

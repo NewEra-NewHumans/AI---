@@ -1,0 +1,48 @@
+appId: com.phtalk.aistudio
+productName: PH Talk AI Studio
+copyright: Copyright © 2026 PH Talk AI Studio
+directories:
+  output: release
+files:
+  - dist/**/*
+  - dist-server/**/*
+  - electron/**/*
+  - package.json
+asar: true
+asarUnpack:
+  - dist/**/*
+  - dist-server/**/*
+  - node_modules/ffmpeg-static/**/*
+  - node_modules/ffprobe-static/**/*
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  artifactName: PH-Talk-AI-Studio-Windows-Setup-${version}.${ext}
+portable:
+  artifactName: PH-Talk-AI-Studio-Windows-Portable-${version}.${ext}
+mac:
+  category: public.app-category.video
+  identity: null
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  artifactName: PH-Talk-AI-Studio-macOS-Portable-${version}-${arch}.${ext}
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+    - target: zip
+      arch:
+        - arm64
+        - x64
+dmg:
+  artifactName: PH-Talk-AI-Studio-macOS-Installer-${version}-${arch}.${ext}

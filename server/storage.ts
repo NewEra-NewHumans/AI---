@@ -7,7 +7,9 @@ import type {
   TransitionLibraryAsset,
 } from '../src/types/editor.ts';
 
-const ROOT_DATA_DIR = path.resolve(process.cwd(), '.data');
+const ROOT_DATA_DIR = process.env.PHTALK_DATA_DIR
+  ? path.resolve(process.env.PHTALK_DATA_DIR)
+  : path.resolve(process.cwd(), '.data');
 export const UPLOADS_DIR = path.join(ROOT_DATA_DIR, 'uploads');
 export const SOUNDS_DIR = path.join(ROOT_DATA_DIR, 'sounds');
 export const TRANSITIONS_DIR = path.join(ROOT_DATA_DIR, 'transitions');

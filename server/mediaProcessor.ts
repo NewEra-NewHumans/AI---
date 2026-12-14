@@ -1,6 +1,7 @@
 import { execFile, spawn, type ChildProcess } from 'child_process';
 import crypto from 'crypto';
 import fs from 'fs';
+import { createRequire } from 'module';
 import path from 'path';
 import { promisify } from 'util';
 import type {
@@ -25,6 +26,75 @@ import {
 } from './storage.ts';
 
 const execFileAsync = promisify(execFile);
+
+let cachedFfmpegBin: string | null = null;
+let cachedFfprobeBin: string | null = null;
+
+function getOptionalRequire(): NodeRequire | null {
+  try {
+    if (typeof __filename === 'string' && __filename.length > 0) {
+      return createRequire(__filename);
+    }
+    if (import.meta?.url) {
+      return createRequire(import.meta.url);
+    }
+  } catch {
+    // ignore
+  }
+  return null;
+}
+
+function fixAsarUnpackedPath(binPath: string): string {
+  return binPath.includes('app.asar')
+    ? binPath.replace(/app\.asar([\\/])/g, 'app.asar.unpacked$1')
+    : binPath;
+}
+
+export function resolveFfmpegBin(): string {
+  const envBin = process.env.FFMPEG_PATH;
+  if (envBin && fs.existsSync(envBin)) {
+    return envBin;
+  }
+  if (cachedFfmpegBin) return cachedFfmpegBin;
+  try {
+    const req = getOptionalRequire();
+    const staticBin = req?.('ffmpeg-static') as string | null | undefined;
+    if (typeof staticBin === 'string' && staticBin.length > 0) {
+      const candidate = fixAsarUnpackedPath(staticBin);
+      if (fs.existsSync(candidate)) {
+        cachedFfmpegBin = candidate;
+        return candidate;
+      }
+    }
+  } catch {
+    // fallback to PATH
+  }
+  cachedFfmpegBin = 'ffmpeg';
+  return cachedFfmpegBin;
+}
+
+export function resolveFfprobeBin(): string {
+  const envBin = process.env.FFPROBE_PATH;
+  if (envBin && fs.existsSync(envBin)) {
+    return envBin;
+  }
+  if (cachedFfprobeBin) return cachedFfprobeBin;
+  try {
+    const req = getOptionalRequire();
+    const mod = req?.('ffprobe-static') as { path?: string } | undefined;
+    if (mod?.path) {
+      const candidate = fixAsarUnpackedPath(mod.path);
+      if (fs.existsSync(candidate)) {
+        cachedFfprobeBin = candidate;
+        return candidate;
+      }
+    }
+  } catch {
+    // fallback to PATH
+  }
+  cachedFfprobeBin = 'ffprobe';
+  return cachedFfprobeBin;
+}
 
 export interface ProbeResult {
   duration: number;
@@ -65,7 +135,7 @@ function parseFps(rateStr?: string): number {
 }
 
 export async function probeMedia(filePath: string): Promise<ProbeResult> {
-  const { stdout } = await execFileAsync('ffprobe', [
+  const { stdout } = await execFileAsync(resolveFfprobeBin(), [
     '-v',
     'quiet',
     '-print_format',
@@ -119,7 +189,7 @@ export async function extractAudioEnvelope(
 
   await new Promise<void>((resolve, reject) => {
     const proc = spawn(
-      'ffmpeg',
+      resolveFfmpegBin(),
       ['-i', filePath, '-vn', '-ac', '1', '-ar', String(sampleRate), '-f', 'f32le', 'pipe:1'],
       { stdio: ['ignore', 'pipe', 'pipe'] }
     );
@@ -211,7 +281,7 @@ export async function extractAudioForGemini(
   filePath: string,
   outMp3Path: string
 ): Promise<void> {
-  await execFileAsync('ffmpeg', [
+  await execFileAsync(resolveFfmpegBin(), [
     '-y',
     '-i',
     filePath,
@@ -231,7 +301,7 @@ export async function extractThumbnail(
   outJpgPath: string,
   timestampSec: number
 ): Promise<void> {
-  await execFileAsync('ffmpeg', [
+  await execFileAsync(resolveFfmpegBin(), [
     '-y',
     '-ss',
     String(Math.max(0, timestampSec)),
@@ -768,7 +838,7 @@ export async function synthesizeStarterSounds(
   for (const s of specs) {
     const outPath = path.join(soundsDir, s.filename);
     if (!fs.existsSync(outPath)) {
-      await execFileAsync('ffmpeg', [...s.cmdArgs, outPath]);
+      await execFileAsync(resolveFfmpegBin(), [...s.cmdArgs, outPath]);
     }
     created.push({
       id: s.id,
@@ -1160,7 +1230,7 @@ export async function renderProjectToMp4(
 
   try {
     await new Promise<void>((resolve, reject) => {
-      const proc = spawn('ffmpeg', args, { stdio: ['ignore', 'pipe', 'pipe'] });
+      const proc = spawn(resolveFfmpegBin(), args, { stdio: ['ignore', 'pipe', 'pipe'] });
       activeRenderProcs.set(jobId, proc);
 
       let stderrTail = '';
